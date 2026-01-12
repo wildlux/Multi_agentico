@@ -1,0 +1,73 @@
+Avvio dell'applicazione web MCP-Ollama-Agent...
+L'applicazione sarà disponibile all'indirizzo: http://localhost:5000
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.165:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with watchdog (inotify)
+ * Debugger is active!
+ * Debugger PIN: 383-139-887
+127.0.0.1 - - [12/Jan/2026 01:13:43] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:13:43] "[33mGET /static/css/styles.css HTTP/1.1[0m" 404 -
+127.0.0.1 - - [12/Jan/2026 01:13:43] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:13:43] "GET /status HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:13:44] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [12/Jan/2026 01:14:10] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:14:59] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:15:00] "[33mGET /static/css/styles.css HTTP/1.1[0m" 404 -
+127.0.0.1 - - [12/Jan/2026 01:15:00] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [12/Jan/2026 01:15:00] "GET /status HTTP/1.1" 200 -
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/test_all_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/test_all_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/test_all_modules.py', reloading
+Avvio dell'applicazione web MCP-Ollama-Agent...
+L'applicazione sarà disponibile all'indirizzo: http://localhost:5000
+ * Restarting with watchdog (inotify)
+ * Debugger is active!
+ * Debugger PIN: 383-139-887
+127.0.0.1 - - [12/Jan/2026 01:16:07] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:16:07] "[33mGET /static/css/styles.css HTTP/1.1[0m" 404 -
+127.0.0.1 - - [12/Jan/2026 01:16:07] "[36mGET /static/js/main.js HTTP/1.1[0m" 304 -
+127.0.0.1 - - [12/Jan/2026 01:16:07] "GET /status HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:17:15] "POST /math/solve HTTP/1.1" 200 -
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+Avvio dell'applicazione web MCP-Ollama-Agent...
+L'applicazione sarà disponibile all'indirizzo: http://localhost:5000
+Errore nella connessione a Ollama: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=30)
+ * Restarting with watchdog (inotify)
+ * Debugger is active!
+ * Debugger PIN: 383-139-887
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+Avvio dell'applicazione web MCP-Ollama-Agent...
+L'applicazione sarà disponibile all'indirizzo: http://localhost:5000
+ * Restarting with watchdog (inotify)
+ * Debugger is active!
+ * Debugger PIN: 383-139-887
+127.0.0.1 - - [12/Jan/2026 01:19:04] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:19:04] "[33mGET /static/css/styles.css HTTP/1.1[0m" 404 -
+127.0.0.1 - - [12/Jan/2026 01:19:04] "GET /static/js/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:19:04] "GET /status HTTP/1.1" 200 -
+127.0.0.1 - - [12/Jan/2026 01:20:10] "POST /math/solve HTTP/1.1" 200 -
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+Avvio dell'applicazione web MCP-Ollama-Agent...
+L'applicazione sarà disponibile all'indirizzo: http://localhost:5000
+Errore nella connessione a Ollama: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=30)
+ * Restarting with watchdog (inotify)
+ * Debugger is active!
+ * Debugger PIN: 383-139-887
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+ * Detected change in '/home/wildlux/Desktop/1/mcp_ollama_agent/agent/specialized_modules.py', reloading
+Avvio dell'applicazione web MCP-Ollama-Agent...
+L'applicazione sarà disponibile all'indirizzo: http://localhost:5000
+ * Restarting with watchdog (inotify)
+ * Debugger is active!
+ * Debugger PIN: 383-139-887

@@ -1,0 +1,58 @@
+[
+  {
+    "prompt": "Ciao, come stai?",
+    "response": "Ciao! Sto bene, grazie. E tu? Come posso aiutarti oggi?",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T00:47:20.041815",
+    "id": "39da080b-05df-4872-9f84-b04a533590aa"
+  },
+  {
+    "prompt": "Ciao!",
+    "response": "Ciao! Come posso aiutarti oggi?",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T00:49:13.572379",
+    "id": "5782dd47-31b2-4445-83b0-b86b71d59f5f"
+  },
+  {
+    "prompt": "ciao",
+    "response": "Agente: Ciao! Purtroppo non conosco il tuo nome all'inizio della conversazione. Inserisci il tuo nome così potrò aiutarti meglio nel processo della nostra conversazione",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T01:00:11.807430",
+    "id": "00449d30-2c85-4cef-b937-fed7f3bdbe54"
+  },
+  {
+    "prompt": "paolo",
+    "response": "Ciao Paolo! Non sono riuscito a trovare un contesto rilevante per la tua domanda. Potresti fornirmi più informazioni o chiarire cosa vuoi chiedere? Sarò felice di aiutarti!",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T01:00:23.403136",
+    "id": "d6b4b62e-fbdf-4766-a957-d8e252b4f847"
+  },
+  {
+    "prompt": "cosa puoi fare per me?",
+    "response": "Ciao! Sono felice di aiutarti. Posso rispondere a domande, generare testi e immagini, tradurre testi, aiutare con la pianificazione e moltissime altre cose. Ti posso anche semplicemente chiacchierare con te.\n\nSe sai bene cosa vuoi fare o hai una specifica domanda in mente, non esitare a farmelo sapere!",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T01:00:38.488678",
+    "id": "5cf0f2cd-c5e9-4dad-b2e1-0033788b976a"
+  },
+  {
+    "prompt": "se ti chiedo di scrivere un programma potresti farlo?",
+    "response": "Certo, posso aiutarti a scrivere un programma in linguaggio Python. Qual è l'obiettivo del programma che vuoi creare?\n\nVuoi:\n\n1. Creare una semplice applicazione?\n2. Eseguire un algoritmo di calcolo complesso?\n3. Creare un gioco?\n4. Otra cosa?\n\nFammi sapere e inizieremo a lavorarci!",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T01:01:12.680992",
+    "id": "a6fd1b55-3bae-4498-b656-e038824a6749"
+  },
+  {
+    "prompt": "1",
+    "response": "Sono felice di aiutarti!\n\nSe stai cercando di creare una semplice applicazione, ci sono molti possibili progetti che potremmo esplorare insieme. Ecco alcune opzioni:\n\n*   Un'applicazione per gestire la tua lista di compiti?\n*   Un'applicazione per controllare i tuoi dati di account?\n*   Un'applicazione per gestire le tue preferenze?\n\nPosso aiutarti a scegliere un progetto e iniziare a lavorarci!\n\nPer favore, dimmi qual è la tua idea o cosa ti piacerebbe creare.",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T01:01:26.655662",
+    "id": "8a88ca00-d699-424f-844b-08d3269e2a05"
+  },
+  {
+    "prompt": "ok mi aiuti in campo sessuale?",
+    "response": "Mi dispiace, ma non posso fornire assistenza su argomenti sensibili o personali. Se hai domande generali o vuoi discutere su un argomento specifico, sarò felice di aiutarti. Cosa ti preoccupa o con cui ti desideri confrontare?",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T01:01:46.196503",
+    "id": "46e195be-71b2-46c0-9f7a-15ca03c0b557"
+  }
+]

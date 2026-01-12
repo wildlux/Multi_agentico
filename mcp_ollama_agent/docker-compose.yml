@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  mcp-ollama-agent:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    environment:
+      - FLASK_ENV=development
+    restart: unless-stopped
+
+  # Ollama (opzionale - decommenta se vuoi eseguire Ollama in un container separato)
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  #   restart: unless-stopped
+
+# Volumi per dati persistenti
+# volumes:
+#   ollama-data:

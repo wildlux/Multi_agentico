@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP-Ollama-Agent - Interfaccia Web</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --dark-color: #2d3436;
+            --light-color: #f5f6fa;
+            --success-color: #00b894;
+            --warning-color: #fdcb6e;
+            --danger-color: #d63031;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .main-content {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin: 15px;
+        }
+        
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .user-message {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .agent-message {
+            background-color: #e9ecef;
+            color: #495057;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .input-area {
+            display: flex;
+            margin-top: 15px;
+        }
+        
+        .input-area input {
+            flex: 1;
+            border-radius: 20px;
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+        }
+        
+        .input-area button {
+            margin-left: 10px;
+            border-radius: 20px;
+            padding: 10px 20px;
+        }
+        
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .code-editor {
+            background-color: #282c34;
+            color: #abb2bf;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 200px;
+        }
+        
+        /* Stili per la colorazione sintattica */
+        .highlight { background: #f8f8f8; }
+        .highlight .c { color: #999988; font-style: italic; } /* Comment */
+        .highlight .err { color: #a61717; background-color: #e3d2d2; } /* Error */
+        .highlight .k { color: #000000; font-weight: bold; } /* Keyword */
+        .highlight .o { color: #000000; font-weight: bold; } /* Operator */
+        .highlight .cm { color: #999988; font-style: italic; } /* Comment.Multiline */
+        .highlight .cp { color: #999999; font-weight: bold; } /* Comment.Preproc */
+        .highlight .c1 { color: #999988; font-style: italic; } /* Comment.Single */
+        .highlight .cs { color: #999999; font-weight: bold; font-style: italic; } /* Comment.Special */
+        .highlight .gd { color: #000000; background-color: #ffdddd; } /* Generic.Deleted */
+        .highlight .ge { color: #000000; font-style: italic; } /* Generic.Emph */
+        .highlight .gr { color: #aa0000; } /* Generic.Error */
+        .highlight .gh { color: #999999; } /* Generic.Heading */
+        .highlight .gi { color: #000000; background-color: #ddffdd; } /* Generic.Inserted */
+        .highlight .go { color: #888888; } /* Generic.Output */
+        .highlight .gp { color: #555555; } /* Generic.Prompt */
+        .highlight .gs { font-weight: bold; } /* Generic.Strong */
+        .highlight .gu { color: #aaaaaa; } /* Generic.Subheading */
+        .highlight .gt { color: #aa0000; } /* Generic.Traceback */
+        .highlight .kc { color: #000000; font-weight: bold; } /* Keyword.Constant */
+        .highlight .kd { color: #000000; font-weight: bold; } /* Keyword.Declaration */
+        .highlight .kn { color: #000000; font-weight: bold; } /* Keyword.Namespace */
+        .highlight .kp { color: #000000; font-weight: bold; } /* Keyword.Pseudo */
+        .highlight .kr { color: #000000; font-weight: bold; } /* Keyword.Reserved */
+        .highlight .kt { color: #445588; font-weight: bold; } /* Keyword.Type */
+        .highlight .m { color: #009999; } /* Literal.Number */
+        .highlight .s { color: #d14; } /* Literal.String */
+        .highlight .na { color: #008080; } /* Name.Attribute */
+        .highlight .nb { color: #0086B3; } /* Name.Builtin */
+        .highlight .nc { color: #445588; font-weight: bold; } /* Name.Class */
+        .highlight .no { color: #008080; } /* Name.Constant */
+        .highlight .nd { color: #3c5d5d; font-weight: bold; } /* Name.Decorator */
+        .highlight .ni { color: #800080; } /* Name.Entity */
+        .highlight .ne { color: #990000; font-weight: bold; } /* Name.Exception */
+        .highlight .nf { color: #990000; font-weight: bold; } /* Name.Function */
+        .highlight .nl { color: #990000; font-weight: bold; } /* Name.Label */
+        .highlight .nn { color: #555555; } /* Name.Namespace */
+        .highlight .nt { color: #000080; } /* Name.Tag */
+        .highlight .nv { color: #008080; } /* Name.Variable */
+        .highlight .ow { color: #000000; font-weight: bold; } /* Operator.Word */
+        .highlight .w { color: #bbbbbb; } /* Text.Whitespace */
+        .highlight .mf { color: #009999; } /* Literal.Number.Float */
+        .highlight .mh { color: #009999; } /* Literal.Number.Hex */
+        .highlight .mi { color: #009999; } /* Literal.Number.Integer */
+        .highlight .mo { color: #009999; } /* Literal.Number.Oct */
+        .highlight .sb { color: #d14; } /* Literal.String.Backtick */
+        .highlight .sc { color: #d14; } /* Literal.String.Char */
+        .highlight .sd { color: #d14; } /* Literal.String.Doc */
+        .highlight .s2 { color: #d14; } /* Literal.String.Double */
+        .highlight .se { color: #d14; } /* Literal.String.Escape */
+        .highlight .sh { color: #d14; } /* Literal.String.Heredoc */
+        .highlight .si { color: #d14; } /* Literal.String.Interpol */
+        .highlight .sx { color: #d14; } /* Literal.String.Other */
+        .highlight .sr { color: #009926; } /* Literal.String.Regex */
+        .highlight .s1 { color: #d14; } /* Literal.String.Single */
+        .highlight .ss { color: #990073; } /* Literal.String.Symbol */
+        .highlight .bp { color: #999999; } /* Name.Builtin.Pseudo */
+        .highlight .vc { color: #008080; } /* Name.Variable.Class */
+        .highlight .vg { color: #008080; } /* Name.Variable.Global */
+        .highlight .vi { color: #008080; } /* Name.Variable.Instance */
+        .highlight .il { color: #009999; } /* Literal.Number.Integer.Long */
+        
+        .result-box {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            background-color: white;
+            min-height: 100px;
+        }
+        
+        .dark-mode {
+            --primary-color: #8e44ad;
+            --secondary-color: #9b59b6;
+            --dark-color: #1e272e;
+            --light-color: #2d3436;
+        }
+        
+        .dark-mode body {
+            background-color: var(--dark-color);
+            color: #ecf0f1;
+        }
+        
+        .dark-mode .main-content {
+            background-color: var(--dark-color);
+            color: #ecf0f1;
+        }
+        
+        .dark-mode .chat-container {
+            background-color: #2d3436;
+            color: #ecf0f1;
+        }
+        
+        .dark-mode .agent-message {
+            background-color: #3d4448;
+            color: #ecf0f1;
+        }
+        
+        .dark-mode .card {
+            background-color: #2d3436;
+            color: #ecf0f1;
+        }
+        
+        .dark-mode .card-header {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="text-center mb-4">
+                    <h3 class="text-white">MCP-Ollama-Agent</h3>
+                    <p class="text-white-50">Interfaccia Web Avanzata</p>
+                </div>
+                <hr class="bg-white">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showSection('chat')" 
+                           data-bs-toggle="tooltip" data-bs-placement="right" title="Chat generale con l'agente MCP">
+                            <i class="fas fa-comments me-2"></i> Chat Generale
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('code')" 
+                           data-bs-toggle="tooltip" data-bs-placement="right" title="Analisi del codice e generazione documentazione">
+                            <i class="fas fa-code me-2"></i> Programmazione
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('creative')" 
+                           data-bs-toggle="tooltip" data-bs-placement="right" title="Generazione di storie e personaggi">
+                            <i class="fas fa-pen-fancy me-2"></i> Scrittura Creativa
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('text')" 
+                           data-bs-toggle="tooltip" data-bs-placement="right" title="Controllo grammaticale e analisi dello stile">
+                            <i class="fas fa-spell-check me-2"></i> Revisione Testi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('math')" 
+                           data-bs-toggle="tooltip" data-bs-placement="right" title="Risoluzione equazioni e calcoli matematici">
+                            <i class="fas fa-calculator me-2"></i> Matematica
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('psychology')" 
+                           data-bs-toggle="tooltip" data-bs-placement="right" title="Analisi emotiva e supporto psicologico">
+                            <i class="fas fa-brain me-2"></i> Psicologia
+                        </a>
+                    </li>
+                </ul>
+                <hr class="bg-white">
+                <div class="text-center mb-2">
+                    <div class="card bg-transparent border-0">
+                        <div class="card-body text-center">
+                            <div class="spinner-border spinner-border-sm text-light" id="status-spinner" style="display: none;"></div>
+                            <span class="text-white-50" id="status-text">Pronto</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button class="btn btn-outline-light w-100" onclick="toggleDarkMode()">
+                        <i class="fas fa-moon me-2"></i> Dark Mode
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10">
+                <div class="main-content">
+                    <!-- Chat Section -->
+                    <div id="chat-section" class="section">
+                        <h2><i class="fas fa-comments me-2"></i> Chat Generale</h2>
+                        <div class="chat-container mb-3" id="chat-container">
+                            <div class="message agent-message">
+                                Ciao! Sono il tuo agente MCP. Come posso aiutarti oggi?
+                            </div>
+                        </div>
+                        <div class="input-area">
+                            <input type="text" id="chat-input" class="form-control" 
+                                   placeholder="Digita il tuo messaggio..." 
+                                   onkeypress="if(event.keyCode==13) sendMessage()">
+                            <button class="btn btn-primary" onclick="sendMessage()">
+                                <i class="fas fa-paper-plane"></i> Invia
+                            </button>
+                            <button class="btn btn-outline-secondary ms-2" onclick="showHelp()" 
+                                    data-bs-toggle="tooltip" title="Mostra suggerimenti">
+                                <i class="fas fa-question-circle"></i>
+                            </button>
+                        </div>
+                        <div class="mt-3 row">
+                            <div class="col-md-6">
+                                <label class="form-check-label me-3">
+                                    <input type="checkbox" id="memory-check" checked> Usa memoria
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-robot"></i></span>
+                                    <select id="model-select" class="form-select" onchange="changeModel()">
+                                        <option value="">Caricamento modelli...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Code Section -->
+                    <div id="code-section" class="section" style="display: none;">
+                        <h2><i class="fas fa-code me-2"></i> Analisi del Codice</h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        Inserisci il tuo codice
+                                    </div>
+                                    <div class="card-body">
+                                        <textarea id="code-input" class="code-editor w-100" 
+                                                  placeholder="// Inserisci il tuo codice qui...">def hello_world():
+    print("Hello, World!")</textarea>
+                                        <select id="language-select" class="form-select mt-2">
+                                            <option value="python" selected>Python</option>
+                                            <option value="javascript">JavaScript</option>
+                                            <option value="java">Java</option>
+                                            <option value="c">C</option>
+                                            <option value="cpp">C++</option>
+                                        </select>
+                                        <button class="btn btn-primary w-100 mt-2" onclick="analyzeCode()">
+                                            <i class="fas fa-search me-2"></i> Analizza Codice
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        Risultati dell'Analisi
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="code-result" class="result-box">
+                                            I risultati appariranno qui...
+                                        </div>
+                                        <div id="code-preview" class="mt-3" style="display: none;">
+                                            <h6>Anteprima Codice:</h6>
+                                            <div id="code-preview-content"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Creative Section -->
+                    <div id="creative-section" class="section" style="display: none;">
+                        <h2><i class="fas fa-pen-fancy me-2"></i> Scrittura Creativa</h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        Genera una Storia
+                                    </div>
+                                    <div class="card-body">
+                                        <textarea id="story-prompt" class="form-control mb-2" rows="3" 
+                                                  placeholder="Descrivi l'idea per la tua storia..."></textarea>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <select id="story-style" class="form-select">
+                                                    <option value="realistico">Realistico</option>
+                                                    <option value="fantasy">Fantasy</option>
+                                                    <option value="fantascienza">Fantascienza</option>
+                                                    <option value="horror">Horror</option>
+                                                    <option value="romantico">Romantico</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <select id="story-length" class="form-select">
+                                                    <option value="breve">Breve</option>
+                                                    <option value="medio">Medio</option>
+                                                    <option value="lungo">Lungo</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-primary w-100 mt-2" onclick="generateStory()">
+                                            <i class="fas fa-magic me-2"></i> Genera Storia
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        La Tua Storia
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="story-result" class="result-box" style="min-height: 300px; overflow-y: auto;">
+                                            La storia apparirà qui...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Text Section -->
+                    <div id="text-section" class="section" style="display: none;">
+                        <h2><i class="fas fa-spell-check me-2"></i> Revisione Testi</h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        Inserisci il tuo testo
+                                    </div>
+                                    <div class="card-body">
+                                        <textarea id="text-input" class="form-control" rows="6" 
+                                                  placeholder="Inserisci il testo da analizzare..."></textarea>
+                                        <button class="btn btn-primary w-100 mt-2" onclick="checkGrammar()">
+                                            <i class="fas fa-check me-2"></i> Controlla Grammatica
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        Risultati
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="text-result" class="result-box">
+                                            I risultati appariranno qui...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Math Section -->
+                    <div id="math-section" class="section" style="display: none;">
+                        <h2><i class="fas fa-calculator me-2"></i> Matematica</h2>
+                        
+                        <!-- Scorciatoie -->
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <i class="fas fa-bolt me-2"></i> Scorciatoie Rapide
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('quadratica')">
+                                            <i class="fas fa-chart-line me-1"></i> Quadratica
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('lineare')">
+                                            <i class="fas fa-arrow-right me-1"></i> Lineare
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('sistemi')">
+                                            <i class="fas fa-project-diagram me-1"></i> Sistemi
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('trigonometria')">
+                                            <i class="fas fa-circle-notch me-1"></i> Trigonometria
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('derivata')">
+                                            <i class="fas fa-wave-square me-1"></i> Derivata
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('integrale')">
+                                            <i class="fas fa-integral me-1"></i> Integrale
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('limite')">
+                                            <i class="fas fa-infinity me-1"></i> Limite
+                                        </button>
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <button class="btn btn-outline-primary w-100 btn-sm" 
+                                                onclick="quickMath('matrici')">
+                                            <i class="fas fa-th me-1"></i> Matrici
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        Risolvi Equazione
+                                    </div>
+                                    <div class="card-body">
+                                        <textarea id="math-input" class="form-control" rows="3" 
+                                                  placeholder="Esempio: x^2 - 4 = 0"></textarea>
+                                        <button class="btn btn-primary w-100 mt-2" onclick="solveMath()">
+                                            <i class="fas fa-equals me-2"></i> Risolvi
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        Soluzione
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="math-result" class="result-box">
+                                            La soluzione apparirà qui...
+                                        </div>
+                                        <div id="math-steps" class="mt-3" style="display: none;">
+                                            <h6>Passaggi Dettagliati:</h6>
+                                            <div id="math-steps-content"></div>
+                                        </div>
+                                        <div id="math-graph" class="mt-3" style="display: none;">
+                                            <h6>Rappresentazione Grafica:</h6>
+                                            <div id="math-graph-content" class="code-editor"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Psychology Section -->
+                    <div id="psychology-section" class="section" style="display: none;">
+                        <h2><i class="fas fa-brain me-2"></i> Supporto Psicologico</h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        Analisi Emotiva
+                                    </div>
+                                    <div class="card-body">
+                                        <textarea id="emotion-input" class="form-control" rows="4" 
+                                                  placeholder="Descrivi come ti senti..."></textarea>
+                                        <button class="btn btn-primary w-100 mt-2" onclick="analyzeEmotion()">
+                                            <i class="fas fa-heart me-2"></i> Analizza
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        Consigli di Benessere
+                                    </div>
+                                    <div class="card-body">
+                                        <textarea id="wellbeing-input" class="form-control" rows="4" 
+                                                  placeholder="Descrivi la tua situazione..."></textarea>
+                                        <select id="mood-select" class="form-select mt-2">
+                                            <option value="neutro">Neutro</option>
+                                            <option value="felice">Felice</option>
+                                            <option value="triste">Triste</option>
+                                            <option value="ansioso">Ansioso</option>
+                                            <option value="stressato">Stressato</option>
+                                        </select>
+                                        <button class="btn btn-primary w-100 mt-2" onclick="getWellbeingAdvice()">
+                                            <i class="fas fa-lightbulb me-2"></i> Ottieni Consigli
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        Risultati
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="psychology-result" class="result-box">
+                                            I risultati appariranno qui...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    <script>
+        // Inizializza l'interfaccia
+        document.addEventListener('DOMContentLoaded', function() {
+            // Carica lo stato iniziale
+            loadStatus();
+            
+            // Evidenzia la sintassi del codice
+            hljs.highlightAll();
+            
+            // Mostra notifica di benvenuto
+            showWelcomeNotification();
+            
+            // Aggiungi tooltip
+            addTooltips();
+        });
+        
+        // Funzione per mostrare notifica di benvenuto
+        function showWelcomeNotification() {
+            const container = document.getElementById('chat-container');
+            const notification = document.createElement('div');
+            notification.className = 'message agent-message';
+            notification.innerHTML = `
+                <p><strong>Benvenuto nell'interfaccia web MCP-Ollama-Agent! 🎉</strong></p>
+                <p>Scegli una sezione dalla sidebar per iniziare o digita un messaggio nella chat.</p>
+                <p><em>Suggerimento: Prova "Ciao!" per iniziare una conversazione.</em></p>
+            `;
+            container.appendChild(notification);
+            scrollToBottom('chat-container');
+        }
+        
+        // Funzione per aggiungere tooltip
+        function addTooltips() {
+            // Aggiungi tooltip ai pulsanti della sidebar
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+        
+        // Funzione per mostrare le sezioni
+        function showSection(sectionName) {
+            // Nascondi tutte le sezioni
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Mostra la sezione richiesta
+            const section = document.getElementById(sectionName + '-section');
+            if (section) {
+                section.style.display = 'block';
+            }
+            
+            // Aggiorna i link attivi nella sidebar
+            const links = document.querySelectorAll('.nav-link');
+            links.forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const activeLink = document.querySelector(`.nav-link[onclick="showSection('${sectionName}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+        
+        // Funzione per il dark mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const button = event.target.closest('button');
+            const icon = button.querySelector('i');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                button.textContent = 'Light Mode';
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                button.textContent = 'Dark Mode';
+            }
+        }
+        
+        // Funzione per caricare lo stato
+        function loadStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Stato dell\'agente:', data);
+                })
+                .catch(error => {
+                    console.error('Errore nel caricamento dello stato:', error);
+                });
+        }
+    </script>
+</body>
+</html>
