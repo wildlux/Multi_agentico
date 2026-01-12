@@ -489,3 +489,99 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+// Funzione per toggle dark mode
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    const button = document.querySelector('button[onclick="toggleDarkMode()"]');
+    const icon = button.querySelector('i');
+
+    if (document.body.classList.contains('dark-mode')) {
+        icon.className = 'fas fa-sun';
+        button.innerHTML = '<i class="fas fa-sun me-2"></i> Light Mode';
+        localStorage.setItem('darkMode', 'enabled');
+    } else {
+        icon.className = 'fas fa-moon';
+        button.innerHTML = '<i class="fas fa-moon me-2"></i> Dark Mode';
+        localStorage.setItem('darkMode', 'disabled');
+    }
+}
+
+// Funzione per caricare i modelli
+function loadModels() {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 secondi timeout
+
+    fetch('/models', {
+        signal: controller.signal
+    })
+        .then(response => {
+            clearTimeout(timeoutId);
+            return response.json();
+        })
+        .then(data => {
+            const select = document.getElementById('model-select');
+            select.innerHTML = '<option value="">Seleziona un modello</option>';
+            if (data.models && data.models.length > 0) {
+                data.models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    select.appendChild(option);
+                });
+            } else {
+                select.innerHTML = '<option value="">Nessun modello disponibile</option>';
+            }
+        })
+        .catch(error => {
+            clearTimeout(timeoutId);
+            console.error('Errore nel caricamento dei modelli:', error);
+            const select = document.getElementById('model-select');
+            select.innerHTML = '<option value="">Errore caricamento modelli</option>';
+        });
+}
+
+// Funzione per cambiare modello
+function changeModel() {
+    const select = document.getElementById('model-select');
+    const selectedModel = select.value;
+    if (selectedModel) {
+        fetch('/section/set', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                section: 'chat',
+                model: selectedModel
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log(`Modello cambiato a: ${selectedModel}`);
+            } else {
+                console.error('Errore nel cambio modello:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Errore nella richiesta:', error);
+        });
+    }
+}
+
+// Carica la preferenza dark mode e i modelli al caricamento della pagina
+document.addEventListener('DOMContentLoaded', function() {
+    // Carica i modelli
+    loadModels();
+
+    // Gestisci dark mode
+    const darkMode = localStorage.getItem('darkMode');
+    if (darkMode === 'enabled') {
+        document.body.classList.add('dark-mode');
+        const button = document.querySelector('button[onclick="toggleDarkMode()"]');
+        if (button) {
+            button.innerHTML = '<i class="fas fa-sun me-2"></i> Light Mode';
+        }
+    }
+});

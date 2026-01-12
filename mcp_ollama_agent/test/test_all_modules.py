@@ -8,7 +8,7 @@ import os
 import time
 
 # Aggiungi il percorso del progetto al path
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from agent.mcp_agent import MCPAgent
 

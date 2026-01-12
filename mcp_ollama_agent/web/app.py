@@ -5,10 +5,17 @@ Applicazione web Flask per MCP-Ollama-Agent
 import os
 import sys
 import json
+import logging
 from flask import Flask, render_template, request, jsonify
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Aggiungi il percorso del progetto al path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/..')
+
+# Configura il logging
+logging.basicConfig(level=logging.INFO)
 
 from agent.mcp_agent import MCPAgent
 
@@ -18,7 +25,7 @@ config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'co
 agent = MCPAgent(config_path)
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'mcp-ollama-secret-key'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', os.urandom(24).hex())
 
 @app.route('/')
 def index():
@@ -28,18 +35,32 @@ def index():
 @app.route('/chat', methods=['POST'])
 def chat():
     """Endpoint per la chat con l'agente"""
-    data = request.get_json()
-    prompt = data.get('prompt', '')
-    use_memory = data.get('use_memory', True)
-    
-    if not prompt:
-        return jsonify({'error': 'Nessun prompt fornito'}), 400
+    try:
+        data = request.get_json()
+        if not data:
+            return jsonify({'error': 'Dati JSON non validi'}), 400
+
+        prompt = data.get('prompt', '').strip()
+        use_memory = data.get('use_memory', True)
+
+        if not prompt:
+            return jsonify({'error': 'Il prompt non può essere vuoto'}), 400
+
+        if len(prompt) > 10000:  # Limite ragionevole
+            return jsonify({'error': 'Il prompt è troppo lungo (max 10000 caratteri)'}), 400
+
+    except Exception as e:
+        logging.error(f"Errore nel parsing della richiesta: {e}")
+        return jsonify({'error': 'Richiesta non valida'}), 400
     
     try:
         response = agent.think(prompt, use_memory=use_memory)
+        if response is None:
+            return jsonify({'error': 'Impossibile ottenere una risposta dal modello. Verifica che Ollama sia in esecuzione.'}), 500
         return jsonify({'response': response})
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        logging.error(f"Errore nella chat: {e}")
+        return jsonify({'error': 'Si è verificato un errore interno. Riprova più tardi.'}), 500
 
 @app.route('/code/analyze', methods=['POST'])
 def analyze_code():
@@ -131,8 +152,10 @@ def get_models():
     """Restituisce i modelli disponibili"""
     try:
         models = agent.get_available_models()
+        logging.info(f"Modelli disponibili: {len(models)}")
         return jsonify({'models': models})
     except Exception as e:
+        logging.error(f"Errore nel recupero modelli: {e}")
         return jsonify({'error': str(e)}), 500
 
 @app.route('/section/set', methods=['POST'])

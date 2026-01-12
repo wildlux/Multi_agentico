@@ -28,7 +28,7 @@ case $choice in
     2)
         echo ""
         echo "Avvio dell'interfaccia CLI..."
-        python simple_cli.py
+        python main.py
         ;;
     3)
         echo ""

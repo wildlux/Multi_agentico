@@ -54,5 +54,19 @@
     "model": "llama3.2:latest",
     "timestamp": "2026-01-12T01:01:46.196503",
     "id": "46e195be-71b2-46c0-9f7a-15ca03c0b557"
+  },
+  {
+    "prompt": "Ciao, come stai?",
+    "response": "Ciao! Sembra di ripetere una conversazione già avvenuta. Se vuoi parlare di qualcosa in particolare o hai una domanda, sarò felice di aiutarti!",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T02:35:13.802761",
+    "id": "23d10537-b07a-4a79-97d2-a04206dfa919"
+  },
+  {
+    "prompt": "ciao",
+    "response": "Sembra che tu abbia cercato di ripetere alcuni esempi precedenti!\n\nIn ogni caso, sei stato gentile a fornirmi i contesti della conversazione. Questo mi aiuterà a capire meglio le tue domande e a darti risposte più efficaci.\n\nOra, per te... ciao! Come posso aiutarti oggi?",
+    "model": "llama3.2:latest",
+    "timestamp": "2026-01-12T02:42:57.112845",
+    "id": "b350efdf-d0f0-41a0-bc7f-24f602453f43"
   }
 ]

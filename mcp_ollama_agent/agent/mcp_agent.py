@@ -1,6 +1,7 @@
 import yaml
 import os
-from typing import Dict, List, Optional, Union, Callable
+import logging
+from typing import Dict, List, Optional, Union, Callable, Generator, Any
 from .ollama_interface import OllamaInterface
 from .memory_manager import MemoryManager
 from .task_manager import TaskManager
@@ -11,33 +12,48 @@ from pygments.lexers import PythonLexer
 from pygments.formatters import HtmlFormatter
 
 class MCPAgent:
-    """Agente Multi-Component Processing per l'interfaccia con Ollama"""
-    
+    """Agente Multi-Component Processing per l'interfaccia con Ollama.
+
+    Questa classe gestisce l'interazione con modelli Ollama, fornendo funzionalità
+    di chat, analisi codice, generazione creativa, correzione testi, risoluzione
+    matematica e supporto psicologico.
+    """
+
     def __init__(self, config_path: str = "config/config.yaml"):
+        """Inizializza l'agente MCP.
+
+        Args:
+            config_path: Percorso al file di configurazione YAML
+        """
+        # Configura il logging
+        self.logger = logging.getLogger(__name__)
+
         # Carica la configurazione
         self.config = self._load_config(config_path)
-        
+
         # Inizializza i componenti
         self.ollama = OllamaInterface(
             base_url=self.config['ollama']['base_url'],
             timeout=self.config['ollama']['timeout']
         )
-        
+
         self.memory = MemoryManager(self.config)
         self.task_manager = TaskManager(self.config)
         self.specialized = SpecializedModules(self.ollama)
         self.model_mapper = ModelMapper()  # Aggiungi il mapper dei modelli
-        
+
         # Imposta il modello corrente basato sulla sezione
         self.current_section = 'chat'
         self._set_model_for_section(self.current_section)
-        
+
         # Stato dell'agente
         self.current_model = self.config['models']['primary']
         self.available_models = self._get_available_models()
-        
+
         # Avvia il task manager
         self.task_manager.start()
+
+        self.logger.info("Agente MCP inizializzato con successo")
     
     def _load_config(self, config_path: str) -> Dict:
         """Carica la configurazione YAML"""
@@ -68,7 +84,7 @@ class MCPAgent:
         use_memory: bool = True,
         model: Optional[str] = None,
         stream: bool = False
-    ) -> Union[str, None]:
+    ) -> Union[str, Generator[Any, None, None], None]:
         """
         Elabora un prompt e restituisce la risposta del modello
         
@@ -260,7 +276,7 @@ class MCPAgent:
         """Arresta l'agente in modo pulito"""
         self.task_manager.stop()
         self.save_memory()
-        print("Agente MCP arrestato correttamente.")
+        self.logger.info("Agente MCP arrestato correttamente.")
     
     def format_code(self, code: str, language: str = "python") -> str:
         """Applica la colorazione sintattica al codice"""
@@ -282,7 +298,7 @@ class MCPAgent:
         """Imposta il modello ottimale per la sezione corrente"""
         model_info = self.model_mapper.get_model_for_section(section)
         self.current_model = model_info['primary']
-        print(f"🔄 Modello impostato su {self.current_model} per la sezione {section}")
+        self.logger.info(f"Modello impostato su {self.current_model} per la sezione {section}")
     
     def set_section(self, section: str) -> Dict:
         """Cambia la sezione corrente e imposta il modello ottimale"""

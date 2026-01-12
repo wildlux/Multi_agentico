@@ -1,12 +1,14 @@
 import requests
 import json
-from typing import Dict, List, Optional, Union
+import logging
+from typing import Dict, List, Optional, Union, Generator, Any
 import time
 
 class OllamaInterface:
     """Interfaccia avanzata per la comunicazione con Ollama"""
-    
+
     def __init__(self, base_url: str = "http://localhost:11434", timeout: int = 30):
+        self.logger = logging.getLogger(__name__)
         self.base_url = base_url
         self.timeout = timeout
         self.session = requests.Session()
@@ -18,7 +20,7 @@ class OllamaInterface:
         options: Optional[Dict] = None,
         stream: bool = False,
         keep_alive: Optional[int] = None
-    ) -> Union[Dict, None]:
+    ) -> Union[Dict, Generator[Any, None, None], None]:
         """
         Genera una risposta dal modello Ollama
         
@@ -51,25 +53,21 @@ class OllamaInterface:
                 response.raise_for_status()
                 return response.json()
         except requests.exceptions.RequestException as e:
-            print(f"Errore nella connessione a Ollama: {e}")
+            self.logger.error(f"Errore nella connessione a Ollama: {e}")
             return None
     
-    def _handle_stream(self, response) -> str:
+    def _handle_stream(self, response) -> Generator[str, None, None]:
         """Gestisce lo streaming della risposta"""
-        full_response = ""
         for line in response.iter_lines():
             if line:
                 try:
                     json_response = json.loads(line)
                     if 'response' in json_response:
-                        full_response += json_response['response']
                         yield json_response['response']
                     if json_response.get('done', False):
                         break
                 except json.JSONDecodeError:
                     continue
-        
-        return full_response
     
     def list_models(self) -> List[Dict]:
         """Elenca tutti i modelli disponibili"""
@@ -79,7 +77,7 @@ class OllamaInterface:
             response.raise_for_status()
             return response.json().get("models", [])
         except requests.exceptions.RequestException as e:
-            print(f"Errore nel recupero dei modelli: {e}")
+            self.logger.error(f"Errore nel recupero dei modelli: {e}")
             return []
     
     def get_model_info(self, model_name: str) -> Optional[Dict]:
@@ -99,7 +97,7 @@ class OllamaInterface:
             response.raise_for_status()
             return True
         except requests.exceptions.RequestException as e:
-            print(f"Errore nel caricamento del modello: {e}")
+            self.logger.error(f"Errore nel caricamento del modello: {e}")
             return False
     
     def create_embedding(self, model: str, prompt: str) -> Optional[Dict]:
@@ -114,5 +112,5 @@ class OllamaInterface:
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
-            print(f"Errore nella creazione dell'embedding: {e}")
+            self.logger.error(f"Errore nella creazione dell'embedding: {e}")
             return None

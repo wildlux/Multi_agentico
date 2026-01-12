@@ -653,97 +653,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script src="/static/js/main.js"></script>
     <script>
-        // Inizializza l'interfaccia
-        document.addEventListener('DOMContentLoaded', function() {
-            // Carica lo stato iniziale
-            loadStatus();
-            
-            // Evidenzia la sintassi del codice
-            hljs.highlightAll();
-            
-            // Mostra notifica di benvenuto
-            showWelcomeNotification();
-            
-            // Aggiungi tooltip
-            addTooltips();
-        });
-        
-        // Funzione per mostrare notifica di benvenuto
-        function showWelcomeNotification() {
-            const container = document.getElementById('chat-container');
-            const notification = document.createElement('div');
-            notification.className = 'message agent-message';
-            notification.innerHTML = `
-                <p><strong>Benvenuto nell'interfaccia web MCP-Ollama-Agent! 🎉</strong></p>
-                <p>Scegli una sezione dalla sidebar per iniziare o digita un messaggio nella chat.</p>
-                <p><em>Suggerimento: Prova "Ciao!" per iniziare una conversazione.</em></p>
-            `;
-            container.appendChild(notification);
-            scrollToBottom('chat-container');
-        }
-        
-        // Funzione per aggiungere tooltip
-        function addTooltips() {
-            // Aggiungi tooltip ai pulsanti della sidebar
-            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            tooltipTriggerList.map(function (tooltipTriggerEl) {
-                return new bootstrap.Tooltip(tooltipTriggerEl);
-            });
-        }
-        
-        // Funzione per mostrare le sezioni
-        function showSection(sectionName) {
-            // Nascondi tutte le sezioni
-            const sections = document.querySelectorAll('.section');
-            sections.forEach(section => {
-                section.style.display = 'none';
-            });
-            
-            // Mostra la sezione richiesta
-            const section = document.getElementById(sectionName + '-section');
-            if (section) {
-                section.style.display = 'block';
-            }
-            
-            // Aggiorna i link attivi nella sidebar
-            const links = document.querySelectorAll('.nav-link');
-            links.forEach(link => {
-                link.classList.remove('active');
-            });
-            
-            const activeLink = document.querySelector(`.nav-link[onclick="showSection('${sectionName}')"]`);
-            if (activeLink) {
-                activeLink.classList.add('active');
-            }
-        }
-        
-        // Funzione per il dark mode
-        function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            const button = event.target.closest('button');
-            const icon = button.querySelector('i');
-            
-            if (document.body.classList.contains('dark-mode')) {
-                icon.classList.remove('fa-moon');
-                icon.classList.add('fa-sun');
-                button.textContent = 'Light Mode';
-            } else {
-                icon.classList.remove('fa-sun');
-                icon.classList.add('fa-moon');
-                button.textContent = 'Dark Mode';
-            }
-        }
-        
-        // Funzione per caricare lo stato
-        function loadStatus() {
-            fetch('/status')
-                .then(response => response.json())
-                .then(data => {
-                    console.log('Stato dell\'agente:', data);
-                })
-                .catch(error => {
-                    console.error('Errore nel caricamento dello stato:', error);
-                });
+        // Assicurati che loadModels sia chiamato
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadModels);
+        } else {
+            loadModels();
         }
     </script>
 </body>

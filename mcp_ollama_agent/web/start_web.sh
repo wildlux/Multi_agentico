@@ -14,8 +14,26 @@ fi
 echo "✓ Ollama è in esecuzione"
 echo ""
 
-# Avvia l'applicazione web
-cd "$(dirname "$0")"
+# Crea ambiente virtuale se non esiste
+if [ ! -d "../venv" ]; then
+    echo "🏗️ Creazione ambiente virtuale..."
+    python -m venv ../venv
+    echo "✓ Ambiente virtuale creato"
+fi
+
+# Attiva l'ambiente virtuale
+source ../venv/bin/activate
+echo "✓ Ambiente virtuale attivato"
+
+# Installa dipendenze se necessario
+if ! python -c "import flask" 2>/dev/null; then
+    echo "📦 Installazione dipendenze..."
+    pip install -r ../requirements.txt
+    echo "✓ Dipendenze installate"
+fi
+
+# Avvia l'applicazione web dalla directory radice
+cd "$(dirname "$0")/.."
 echo "Avvio del server Flask..."
 echo "L'interfaccia web sarà disponibile all'indirizzo: http://localhost:5000"
 echo ""
@@ -25,4 +43,4 @@ echo "Il server aprirà automaticamente il browser tra 10 secondi..."
 echo "Premi Invio ora per aprirlo immediatamente."
 echo ""
 
-python app.py
+python web/app.py

@@ -113,28 +113,33 @@ generation:
 ```
 mcp_ollama_agent/
 ├── agent/
-│   ├── __init__.py
 │   ├── mcp_agent.py          # Agente principale
 │   ├── ollama_interface.py   # Interfaccia con Ollama
 │   ├── memory_manager.py     # Gestione della memoria
 │   ├── task_manager.py       # Gestione dei task asincroni
-│   └── specialized_modules.py # Moduli specializzati
+│   ├── specialized_modules.py # Moduli specializzati
+│   ├── model_mapping.py      # Mappatura modelli
+│   ├── request_blocker.py    # Blocco richieste
+│   └── direct_math.py        # Matematica diretta
 ├── config/
 │   └── config.yaml           # Configurazione
 ├── web/                     # Interfaccia web
 │   ├── app.py                # Applicazione Flask
 │   ├── start_web.sh          # Script di avvio
-│   ├── static/
-│   │   └── js/
-│   │       └── main.js       # JavaScript principale
+│   ├── static/js/
+│   │   └── main.js           # JavaScript principale
 │   └── templates/
 │       └── index.html        # Template HTML
+├── test/                    # Test
+│   ├── test_all_modules.py   # Test completo con esempi
+│   ├── test_agent.py         # Script di test agente
+│   └── ...
+├── documentazione/          # Documentazione
 ├── cli.py                    # Interfaccia a riga di comando
 ├── main.py                   # Punto di ingresso principale
-├── test_agent.py             # Script di test
-├── test_all_modules.py       # Test completo con esempi
-├── PROMPT_EXAMPLES.md        # Esempi di prompt per tutti i moduli
+├── long_term_memory.json     # Memoria a lungo termine
 ├── requirements.txt          # Dipendenze
+├── start.sh                  # Script di avvio
 └── README.md                 # Documentazione
 ```
 
